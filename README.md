@@ -47,7 +47,7 @@ produces the byte-identical file.
 Five of the six stories happened or were first reported on Saturday, 5 December
 2026. Three are scheduled events later that day (the Fort Hood execution
 at 1 p.m. CST, the Fortnite live event at 2 p.m. ET, the Falcon 9 launch
-window opening 19:48 UTC) — confirmed schedules, reported on 5 December.
+window opening 19:48 UTC) — confirmed schedules for 5 December.
 The sixth, SpiceJet, was first reported by IANS on Friday, 4 December at
 22:55 WIB — but the flight halt itself takes effect on 5 December and runs
 through 10 December, so it is a 5 December story by effect, not by first

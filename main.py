@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
-"""news-image-20261205: The World in One Day -- Saturday, 5 December 2026.
+"""news-image-20261205 entry: "The World in One Day — Saturday, 5 December 2026".
 
-Copies the pre-rendered entry.png beside this script into the Make.fun
-output folder. The image sums up six world-news stories from Saturday,
-5 December 2026: Nidal Hasan's firing-squad execution at Fort Hood,
-the Houthi missile downed over Riyadh, Fortnite closing Chapter 7,
-Gagan Narang taking charge of the Indian Olympic Association, the
-Falcon 9 launch of NROL-132 spy satellites, and SpiceJet halting all
-scheduled flights for six days.
+Copies the pre-rendered entry.png into the Make.fun output folder.
 
-Standard library only: no third-party packages, no network, no
-timestamps, no randomness. The output is byte-identical every run.
+Summarises six world news stories from 5 December 2026:
+- the execution of Nidal Hasan at Fort Hood,
+- a Houthi missile shot down over Riyadh,
+- Fortnite closing Chapter 7,
+- Gagan Narang leading the Indian Olympic Association,
+- the Falcon 9 NROL-132 launch,
+- SpiceJet suspending all scheduled flights for six days.
 
-Run:  mkdir -p out && MAKEFUN_OUTPUT_DIR=out python3 main.py
-Output: $MAKEFUN_OUTPUT_DIR/entry.png (or /output/entry.png by default)
+Stdlib-only, no network, no timestamps, no randomness; the output is
+byte-identical on every run.
+
+Example run:
+    mkdir -p out && MAKEFUN_OUTPUT_DIR=out python3 main.py
+
+Output: $MAKEFUN_OUTPUT_DIR/entry.png (or /output/entry.png when the
+environment variable is not set).
 """
 
 import hashlib
@@ -21,28 +26,27 @@ import os
 import sys
 
 CHUNK = 1024 * 1024
-
 EXPECTED_SHA256 = "e7e88115504ff27e0f62adc6be4bfb3049974ff04af4502cdcaf8d581ee9959d"
 
 
 def output_dir():
-    """Pick the output folder from the environment, falling back to /output."""
-    for key in ("MAKEFUN_OUTPUT_DIR", "MAKEFUN_OUTPUT"):
-        value = os.environ.get(key)
+    """Return the Make.fun output directory from the environment."""
+    for name in ("MAKEFUN_OUTPUT_DIR", "MAKEFUN_OUTPUT"):
+        value = os.environ.get(name)
         if value:
             return value
     return "/output"
 
 
 def sha256_hex(path):
-    """SHA-256 hex of a binary file, read in chunks."""
+    """Return the SHA-256 hex digest of a binary file, read in chunks."""
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
         while True:
-            chunk = handle.read(CHUNK)
-            if not chunk:
+            data = handle.read(CHUNK)
+            if not data:
                 break
-            digest.update(chunk)
+            digest.update(data)
     return digest.hexdigest()
 
 
@@ -51,11 +55,11 @@ def copy_file(source, target):
     total = 0
     with open(source, "rb") as src, open(target, "wb") as dst:
         while True:
-            chunk = src.read(CHUNK)
-            if not chunk:
+            data = src.read(CHUNK)
+            if not data:
                 break
-            dst.write(chunk)
-            total += len(chunk)
+            dst.write(data)
+            total += len(data)
     return total
 
 
@@ -70,30 +74,27 @@ def main():
     created = not os.path.isdir(out_dir)
     os.makedirs(out_dir, exist_ok=True)
     if created:
-        # A directory this program created starts 0755 at once. A directory
-        # that already existed (the grader's /output root) is never touched:
-        # it is not ours to chmod, remove, rename or recreate.
         try:
             os.chmod(out_dir, 0o755)
         except OSError:
             pass
 
-    path = os.path.join(out_dir, "entry.png")
-    size = copy_file(source, path)
+    target = os.path.join(out_dir, "entry.png")
+    size = copy_file(source, target)
     try:
-        os.chmod(path, 0o644)
+        os.chmod(target, 0o644)
     except OSError:
         pass
 
-    result_sha = sha256_hex(path)
-    if result_sha != EXPECTED_SHA256:
+    sha = sha256_hex(target)
+    if sha != EXPECTED_SHA256:
         print("error: output SHA-256 does not match the pre-rendered image",
               file=sys.stderr)
         return 1
 
-    print("wrote " + path)
-    print(size)
-    print(result_sha)
+    print("wrote " + target)
+    print(str(size))
+    print(sha)
     return 0
 
 
